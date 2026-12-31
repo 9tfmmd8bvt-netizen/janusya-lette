@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Для Жануси</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500&family=Marck+Script&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #fdf4f0;
+      --bg-mid: #f9e6e4;
+      --bg-bottom: #f3d7d6;
+      --paper: #fffdf9;
+      --paper-shadow: rgba(120, 74, 72, 0.16);
+      --env-front: #f5e6dc;
+      --env-side: #edd7ca;
+      --env-flap: #f8ece4;
+      --env-inside: #e2c5b7;
+      --wax-light: #a63242;
+      --wax-main: #7d1e2d;
+      --wax-dark: #54111c;
+      --text-main: #3d2c2e;
+      --text-muted: #8a6c6f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--text-main);
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+    }
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: 24px 16px 36px;
+    }
+    .ambient-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .floating-particle {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(168, 92, 102, 0.24);
+      user-select: none;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.85); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(-110vh) translateX(28px) rotate(18deg) scale(1.1); opacity: 0; }
+    }
+    .scene {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .hint {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      text-align: center;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .hint.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; height: 0; margin: 0; }
+    .envelope-stage {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 4 / 3;
+      perspective: 1200px;
+      cursor: pointer;
+      transition: max-width 0.7s cubic-bezier(0.22, 1, 0.36, 1), aspect-ratio 0.7s ease;
+    }
+    .envelope-stage.open { max-width: 420px; aspect-ratio: auto; cursor: default; }
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: var(--env-inside);
+      box-shadow: 0 22px 45px var(--paper-shadow);
+    }
+    .envelope-stage.open .envelope { background: transparent; box-shadow: none; }
+    .letter {
+      position: absolute;
+      left: 6%; right: 6%; bottom: 6%; height: 86%;
+      background: var(--paper);
+      border-radius: 10px;
+      padding: 24px 22px;
+      box-shadow: 0 8px 26px rgba(80, 40, 42, 0.14);
+      z-index: 2;
+      overflow: hidden;
+      transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .letter-content { opacity: 0; transform: translateY(10px); transition: opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s; }
+    .envelope-stage.open .letter {
+      position: relative; left: 0; right: 0; bottom: 0; height: auto;
+      padding: 30px 24px 28px;
+      box-shadow: 0 20px 50px rgba(105, 52, 56, 0.18);
+      border: 1px solid rgba(168, 92, 102, 0.15);
+      z-index: 6;
+    }
+    .envelope-stage.open .letter-content { opacity: 1; transform: translateY(0); }
+    .letter h1 { font-family: 'Marck Script', cursive; font-size: 32px; font-weight: 400; color: var(--wax-main); margin-bottom: 14px; }
+    .letter p { font-size: 18.5px; line-height: 1.58; margin-bottom: 13px; color: var(--text-main); }
+    .letter p:last-of-type { margin-bottom: 0; }
+    .pocket, .flap, .seal { transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .envelope-stage.open .pocket, .envelope-stage.open .flap { opacity: 0; pointer-events: none; }
+    .pocket { position: absolute; inset: 0; z-index: 3; border-radius: 10px; overflow: hidden; pointer-events: none; }
+    .pocket::before, .pocket::after { content: ''; position: absolute; bottom: 0; width: 0; height: 0; border-style: solid; }
+    .pocket::before { left: 0; border-width: 0 0 200px 270px; border-color: transparent transparent var(--env-side) transparent; }
+    .pocket::after { right: 0; border-width: 0 270px 200px 0; border-color: transparent transparent var(--env-front) transparent; }
+    .flap {
+      position: absolute; top: 0; left: 0; width: 100%; height: 58%;
+      background: var(--env-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      z-index: 4;
+    }
+    .seal {
+      position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%);
+      width: 64px; height: 64px; border-radius: 50%; z-index: 5;
+      background: radial-gradient(circle at 32% 28%, var(--wax-light), var(--wax-main) 62%, var(--wax-dark));
+      box-shadow: 0 6px 14px rgba(84, 17, 28, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+      display: grid; place-items: center;
+      color: rgba(255, 240, 242, 0.92); font-size: 24px;
+      animation: pulseSeal 2.6s ease-in-out infinite;
+    }
+    @keyframes pulseSeal {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.06); }
+    }
+    .envelope-stage.open .flap { transform: rotateX(180deg); z-index: 1; }
+    .envelope-stage.open .seal { opacity: 0; transform: translate(-50%, -50%) scale(0.5); pointer-events: none; animation: none; }
+    .reset-btn {
+      margin-top: 20px; padding: 8px 18px;
+      border: 1px solid rgba(125, 30, 45, 0.25); border-radius: 999px;
+      background: rgba(255, 253, 249, 0.78); color: var(--text-main);
+      font-family: 'Inter', sans-serif; font-size: 12px; cursor: pointer;
+      opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+    }
+    .reset-btn.visible { opacity: 1; pointer-events: auto; }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" id="ambientBg" aria-hidden="true"></div>
+  <main class="scene">
+    <p class="hint" id="hint">Нажмите на печать, чтобы открыть письмо</p>
+    <div class="envelope-stage" id="envelopeStage" role="button" tabindex="0" aria-label="Открыть письмо">
+      <div class="envelope">
+        <article class="letter">
+          <div class="letter-content">
+            <h1>Жануся,</h1>
+            <p>Прости меня пожалуйста за мой характер, за мою ревность. Сейчас я понимаю, что мы ругаемся чаще всего из-за моей ревности. Просто мне реально трудно заглушить свои эмоции, но я люблю тебя, хочу чтобы ты была только со мной, мне просто нужна ты.</p>
+            <p>Прости меня за всё. Я всё понимаю и жалею, что так получилось. Я не хочу тебя отпускать, ты для меня слишком много значишь, самая важная, самая любимая, самая первая во всём.</p>
+            <p>Прости, что не ценил должным образом. Но сейчас я начал понимать, готов работать над ошибками, лишь бы ты вернулась ко мне. Возможно я прошу много, но я без тебя не могу.</p>
+            <p>Я готов бороться за тебя, добиваться тебя, показать тебе, что могу измениться ради тебя, просто give me one more chance 🙏</p>
+          </div>
+        </article>
+        <div class="pocket"></div>
+        <div class="flap"></div>
+        <div class="seal" aria-hidden="true">♥</div>
+      </div>
+    </div>
+    <button class="reset-btn" id="resetBtn" type="button">Закрыть письмо</button>
+  </main>
+
+  <script>
+    const stage = document.getElementById('envelopeStage');
+    const hint = document.getElementById('hint');
+    const resetBtn = document.getElementById('resetBtn');
+    const ambientBg = document.getElementById('ambientBg');
+
+    function openLetter() {
+      stage.classList.add('open');
+      hint.classList.add('hidden');
+      resetBtn.classList.add('visible');
+    }
+
+    function closeLetter() {
+      stage.classList.remove('open');
+      hint.classList.remove('hidden');
+      resetBtn.classList.remove('visible');
+    }
+
+    stage.addEventListener('click', () => {
+      if (!stage.classList.contains('open')) openLetter();
+    });
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!stage.classList.contains('open')) openLetter();
+      }
+    });
+    resetBtn.addEventListener('click', closeLetter);
+
+    const symbols = ['♥', '✦', '❀'];
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement('span');
+      el.className = 'floating-particle';
+      el.textContent = symbols[i % symbols.length];
+      el.style.left = Math.random() * 100 + '%';
+      el.style.fontSize = (14 + Math.random() * 14) + 'px';
+      el.style.animationDuration = (9 + Math.random() * 9) + 's';
+      el.style.animationDelay = (-Math.random() * 12) + 's';
+      ambientBg.appendChild(el);
+    }
+  </script>
+</body>
+</html>
